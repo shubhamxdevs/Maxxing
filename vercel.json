@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ascend-backend-4oq5.onrender.com/api/:path*"
+      "destination": "https://maxxing-flb9.onrender.com/api/:path*"
     }
   ]
 }
