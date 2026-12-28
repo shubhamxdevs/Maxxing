@@ -1,0 +1,114 @@
+.filters5,
+.chips5,
+.status5 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  align-items: center;
+}
+.filters5 input,
+.filters5 select {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 145px;
+}
+.filters5 input {
+  flex: 3 1 235px;
+}
+.chips5 button {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 9px 15px;
+  background: var(--panel);
+  font-size: 14px;
+}
+.chips5 button[aria-pressed="true"] {
+  background: #164b40;
+  color: white;
+  border-color: #164b40;
+}
+.status5 {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.type5,
+.care5 > small:first-child {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 750;
+  color: var(--accent);
+}
+.care5 {
+  margin: 14px 0 28px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 32px);
+  background: linear-gradient(120deg, #458d7718, transparent), var(--panel);
+}
+.care5 h2 {
+  margin: 7px 0 15px;
+}
+.care5 p {
+  max-width: 76ch;
+}
+.care5 a {
+  color: inherit;
+  text-decoration: underline;
+}
+.gDepartments .skin5:before {
+  display: none;
+}
+.gDepartments .shelf5 {
+  display: flex;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  background: #d9e6df;
+}
+.gDepartments .shelf5 img {
+  width: 31%;
+  height: 77%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.shelf5 img:nth-child(2) {
+  transform: translateY(-6%);
+}
+.sample5 {
+  position: absolute;
+  bottom: 5px;
+  left: 8px;
+  padding: 4px 7px;
+  background: #fff;
+  color: #555;
+  font-size: 11px;
+}
+.gPage {
+  scroll-margin-top: 95px;
+}
+.gPage .atPicks h3 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 550px) {
+  .filters5 input {
+    flex-basis: 100%;
+  }
+  .filters5 select {
+    flex-basis: 42%;
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  .chips5 button {
+    padding: 8px 12px;
+  }
+  .gPage .gDepartments .skin5 {
+    aspect-ratio: 1.7;
+  }
+  .gDepartments button:has(.skin5) {
+    grid-column: 1/-1;
+  }
+}

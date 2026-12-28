@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+.env
+*.log
+Ascend.html
+
+.env.*
+!.env.example
+
+.ascend-gallery-backup/
+Ascend-Gallery/
