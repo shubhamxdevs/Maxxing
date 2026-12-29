@@ -22,82 +22,105 @@ import { sessionChanged, type State, type Lesson } from "./storage";
 
 export function Account() {
   const [signup, switchTo] = useState(false);
+
+  const [email, setEmail] = useState("");
+  const [passwordText, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [visible, reveal] = useState(false);
+  const [repeatVisible, showRepeat] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [importError, setImportError] = useState("");
+  const mismatch = confirm.length > 0 && confirm !== passwordText;
   const [pending, setPending] = useState(false);
   const [message, showMessage] = useState("");
   const [previous, restore] = useState<State>();
+  const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     document.documentElement.classList.remove("dark");
     document.title = (signup ? "Sign up" : "Sign in") + " · Ascend";
   }, [signup]);
   function toggle() {
+    requestAnimationFrame(() => form.current?.querySelector("input")?.focus());
+    setPassword("");
+    setConfirm("");
+    showRepeat(false);
+    setImportError("");
     switchTo(!signup);
     reveal(false);
     showMessage("");
     restore(undefined);
   }
   return (
-    <div className="entry">
-      <div className="postcard">
-        <div className="auth-logo">
+    <main className="asc-login">
+      <style>{`
+        .asc-login{margin:0;min-height:100svh;display:grid;place-items:center;padding:32px 16px;background:radial-gradient(ellipse at top,#fff1df,transparent 70%),#f7f6f3;color:#242220}
+        .asc-login .asc-card{width:min(100%,472px);background:#fff;border:1px solid #e9e3db;border-radius:24px;box-shadow:0 16px 60px #412c1910,0 4px 12px #412c1905;overflow:hidden;min-width:0}
+        .asc-login .asc-mast{position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;background:#fff0dc;aspect-ratio:4.25;overflow:hidden;font-size:26px;font-weight:800;letter-spacing:-.055em;color:#35251e;padding-left:7%}
+        .asc-login .asc-mast .range{width:106%;height:100%;left:-6%;position:absolute;top:0;z-index:-1}
+        .asc-login .asc-content{padding:clamp(23px,4vw,36px)}
+        .asc-login h1{font-size:clamp(27px,4vw,33px);letter-spacing:-.046em;font-weight:700}
+        .asc-login .asc-content>p{font-size:15px;color:#66625e;line-height:1.5;margin-top:7px}
+        .asc-login .asc-content .asc-switch{font-size:14px;text-align:center;margin:23px 0 0;border-top:1px solid #eae7e4;padding-top:20px}
+        .asc-login .asc-switch button{color:#a43a12;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+        .asc-login .form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:25px}
+        .asc-login .form label,.asc-login .secret{display:grid;gap:7px;font-size:14px;font-weight:600;min-width:0}
+        .asc-login .entry-field input:not([type=checkbox]){font-size:16px;background:#fff;border-radius:11px;height:48px;min-width:0;width:100%;padding:10px 44px 10px 42px;border:1px solid #d6d4d0;font-weight:400;color:#272522}
+        .asc-login .entry-field input:focus{border-color:#bf4c1c;box-shadow:0 0 0 3px #fff0e8;outline:0}
+        .asc-login .entry-field .icon{width:44px;height:44px;right:3px}
+        .asc-login .form .check{display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer;font-weight:450;color:#55514d}
+        .asc-login .check input{width:17px;height:17px;accent-color:#b44216}
+        .asc-login .form .primary{border:0;color:white;background:#b64013;display:flex;align-items:center;justify-content:center;border-radius:11px;gap:11px;min-height:49px;font-size:16px;font-weight:650}
+        .asc-login .form .primary:hover{background:#9d3210}
+        .asc-login button:disabled{opacity:.65;cursor:wait}
+        .asc-login .form .hint{font-size:13px;font-weight:450;color:#5c5752;line-height:1.4}
+        .asc-login .form .good{color:#21623d}
+        .asc-login .form .bad{color:#b5261a}
+        .asc-login .form .restore{width:100%;font-size:13px;text-align:left}
+        .asc-login .form .restore span,.asc-login .form .restore .ml-auto{margin-left:auto}
+        .asc-login .form .entry-error{margin:0}
+        @media(max-width:520px){.asc-login{padding:16px 12px}.asc-login .asc-card{border-radius:18px}.asc-login .asc-mast{font-size:22px}.asc-login .asc-mast>svg:first-child{width:29px}.asc-login .asc-content{padding:23px 19px}.asc-login .form{gap:16px;margin-top:21px}}
+        @media(max-height:800px){.asc-login{padding-block:14px}.asc-login .asc-join .asc-mast{aspect-ratio:6}.asc-login .asc-join .asc-content{padding-block:18px}.asc-login .asc-join .form{gap:12px;margin-top:16px}.asc-login .asc-join .asc-switch{padding-top:12px;margin-top:15px}}
+      `}</style>
+      <section
+        aria-labelledby="asc-title"
+        className={"asc-card" + (signup ? " asc-join" : "")}
+      >
+        <div className="asc-mast">
           <svg
-            width="38"
-            height="38"
+            width="33"
+            height="34"
             viewBox="0 0 40 40"
-            fill="#f06730"
+            fill="#d95120"
             aria-hidden="true"
           >
             <path d="M1 33L17 5Q19 1 22 5L26 12L14 33Z" />
             <path d="M19 33L29 16L39 33Z" />
           </svg>
           Ascend
+          <Range />
         </div>
-        <div className="postcard-copy">
-          <h2>
-            {signup ? (
-              <>
-                Start your own
-                <br />
-                study space.
-              </>
-            ) : (
-              <>
-                Pick up where
-                <br />
-                you left off.
-              </>
-            )}
-          </h2>
+        <div className="asc-content">
+          <h1 id="asc-title">
+            {signup ? "Create your account" : "Welcome back"}
+          </h1>
           <p>
             {signup
-              ? "Explore the starter lessons or bring your previous Ascend progress with you."
-              : "Return to your lessons, notes and revision queue whenever you’re ready."}
-          </p>
-        </div>
-        <Range />
-      </div>
-      <div className="entry-side">
-        <div className="entry-form">
-          <h1>{signup ? "Create your account" : "Welcome back"}</h1>
-          <p className="muted">
-            {signup ? "Already have an account?" : "First time signing in?"}{" "}
-            <button
-              type="button"
-              className="swap"
-              disabled={pending}
-              onClick={toggle}
-            >
-              {signup ? "Sign in" : "Sign up"}
-            </button>
+              ? "Save your lessons, notes and progress."
+              : "Sign in to continue studying."}
           </p>
           <form
+            ref={form}
             key={String(signup)}
+            aria-busy={pending}
+            onInput={() => showMessage("")}
             className="form"
             onSubmit={async (e) => {
               e.preventDefault();
               if (pending) return;
               const values = new FormData(e.currentTarget);
+              if (signup && !String(values.get("name") ?? "").trim())
+                return showMessage("Enter a display name.");
               const password = String(values.get("password"));
               if (signup && password !== values.get("confirm"))
                 return showMessage("The passwords don’t match.");
@@ -109,7 +132,10 @@ export function Account() {
                   password,
                   remember: values.has("remember"),
                   ...(signup
-                    ? { name: values.get("name"), backup: previous }
+                    ? {
+                        name: String(values.get("name")).trim(),
+                        backup: previous,
+                      }
                     : {}),
                 };
                 const res = await fetch(
@@ -126,8 +152,13 @@ export function Account() {
                 if (!res.ok) {
                   const response = await res.json().catch(() => null);
                   showMessage(
-                    response?.error ||
-                      "Could not sign in. Check the server and try again.",
+                    typeof response?.error === "string" && response.error
+                      ? response.error
+                      : res.status === 429
+                        ? "Too many attempts. Please wait a moment and try again."
+                        : signup
+                          ? "Could not create your account. Please try again."
+                          : "Could not sign in. Check your email and password.",
                   );
                   setPending(false);
                   return;
@@ -169,6 +200,8 @@ export function Account() {
                 <input
                   type="email"
                   name="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
                   autoComplete="email"
@@ -176,50 +209,92 @@ export function Account() {
                 />
               </div>
             </label>
-            <label>
-              Password
-              <div className="entry-field">
-                <LockKeyhole />
-                <input
-                  name="password"
-                  type={visible ? "text" : "password"}
-                  placeholder={
-                    signup ? "Choose a passphrase" : "Enter your password"
-                  }
-                  required
-                  minLength={signup ? 15 : 1}
-                  maxLength={256}
-                  autoComplete={signup ? "new-password" : "current-password"}
-                />
-                <button
-                  type="button"
-                  className="icon"
-                  aria-label={visible ? "Hide password" : "Show password"}
-                  onClick={() => reveal(!visible)}
-                >
-                  {visible ? <EyeOff /> : <Eye />}
-                </button>
-              </div>
-              {signup && (
-                <small>Use a passphrase with 15 or more characters.</small>
-              )}
-            </label>
-            {signup && (
-              <>
-                <label>
-                  Confirm password
+
+            {(signup ? ["password", "confirm"] : ["password"]).map((field) => {
+              const repeat = field === "confirm";
+              const shown = repeat ? repeatVisible : visible;
+              const label = repeat ? "Confirm password" : "Password";
+              return (
+                <div className="secret" key={field}>
+                  <label htmlFor={field}>{label}</label>
                   <div className="entry-field">
                     <LockKeyhole />
                     <input
-                      name="confirm"
-                      type={visible ? "text" : "password"}
+                      id={field}
+                      name={field}
                       required
                       maxLength={256}
-                      autoComplete="new-password"
-                      placeholder="Repeat your password"
+                      minLength={signup ? 15 : 1}
+                      type={shown ? "text" : "password"}
+                      autoComplete={
+                        signup ? "new-password" : "current-password"
+                      }
+                      placeholder={
+                        repeat
+                          ? "Repeat your password"
+                          : signup
+                            ? "Choose a passphrase"
+                            : "Enter your password"
+                      }
+                      value={repeat ? confirm : passwordText}
+                      onChange={(e) =>
+                        (repeat ? setConfirm : setPassword)(e.target.value)
+                      }
+                      aria-describedby={signup ? field + "-help" : undefined}
+                      aria-invalid={repeat && mismatch}
                     />
+                    <button
+                      type="button"
+                      className="icon"
+                      aria-label={
+                        (shown ? "Hide " : "Show ") +
+                        (repeat ? "confirmation password" : "password")
+                      }
+                      onClick={() => (repeat ? showRepeat : reveal)(!shown)}
+                    >
+                      {shown ? <EyeOff /> : <Eye />}
+                    </button>
                   </div>
-                </label>
+                  {signup && (
+                    <small
+                      id={field + "-help"}
+                      aria-live="polite"
+                      className={
+                        "hint " +
+                        (repeat
+                          ? confirm
+                            ? mismatch
+                              ? "bad"
+                              : "good"
+                            : ""
+                          : passwordText.length >= 15
+                            ? "good"
+                            : "")
+                      }
+                      hidden={repeat && !confirm}
+                    >
+                      {repeat
+                        ? confirm
+                          ? mismatch
+                            ? "Passwords don’t match yet."
+                            : "Passwords match."
+                          : ""
+                        : passwordText.length >= 15
+                          ? "✓ Minimum length met"
+                          : passwordText.length
+                            ? 15 -
+                              passwordText.length +
+                              " more character" +
+                              (passwordText.length === 14 ? "" : "s") +
+                              " needed"
+                            : "Use at least 15 characters. Try a few unrelated words."}
+                    </small>
+                  )}
+                </div>
+              );
+            })}
+            {signup && (
+              <>
                 <input
                   type="file"
                   ref={input}
@@ -230,18 +305,24 @@ export function Account() {
                     const file = e.target.files?.[0];
                     e.target.value = "";
                     if (!file) return;
+                    setImportError("");
+                    if (file.size > 12000000)
+                      return setImportError(
+                        "Choose a JSON backup under 12 MB.",
+                      );
+                    setReading(true);
                     showMessage("");
                     setPending(true);
                     try {
-                      if (file.size > 12000000) throw new Error();
                       const json = JSON.parse(await file.text());
                       restore(schema.parse(json.state ?? json));
                     } catch {
                       restore(undefined);
-                      showMessage(
+                      setImportError(
                         "Choose a valid Ascend JSON backup, or skip this step.",
                       );
                     } finally {
+                      setReading(false);
                       setPending(false);
                     }
                   }}
@@ -249,6 +330,11 @@ export function Account() {
                 <button
                   type="button"
                   className="restore"
+                  aria-label={
+                    previous
+                      ? "Remove imported progress"
+                      : "Choose an optional Ascend JSON backup"
+                  }
                   disabled={pending}
                   onClick={() =>
                     previous ? restore(undefined) : input.current?.click()
@@ -267,12 +353,17 @@ export function Account() {
                   ) : (
                     <>
                       <Upload />
-                      Import previous progress{" "}
+                      Import JSON backup{" "}
                       <span className="muted ml-auto">Optional</span>
                     </>
                   )}
                 </button>
               </>
+            )}
+            {importError && (
+              <p role="alert" className="entry-error">
+                {importError}
+              </p>
             )}
             <label className="check">
               <input type="checkbox" name="remember" />
@@ -284,19 +375,28 @@ export function Account() {
               </p>
             )}
             <button className="btn primary" disabled={pending}>
-              {pending ? "Please wait…" : signup ? "Create account" : "Sign in"}
+              {pending
+                ? reading
+                  ? "Checking backup…"
+                  : signup
+                    ? "Creating account…"
+                    : "Signing in…"
+                : signup
+                  ? "Create account"
+                  : "Sign in"}
               <ArrowRight />
             </button>
           </form>
-          {!signup && (
-            <p className="entry-help">
-              Already have progress in the original Ascend? Import your JSON
-              backup when you sign up.
-            </p>
-          )}
+
+          <p className="asc-switch">
+            {signup ? "Already have an account? " : "New to Ascend?"}{" "}
+            <button type="button" disabled={pending} onClick={toggle}>
+              {signup ? "Sign in " : "Create an account"}
+            </button>
+          </p>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 

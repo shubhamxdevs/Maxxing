@@ -66,7 +66,13 @@ if (process.argv.includes("--dev")) {
   app.use(vite.middlewares);
 } else app.use(express.static("dist"));
 app.use((err, req, res, next) => {
-  console.error("Workspace request failed.", err.code || err.status || 500);
+  console.error("Workspace request failed", {
+  route: req.path,
+  method: req.method,
+  code: err.code,
+  message: err.message,
+  cause: err.cause?.code,
+});
   res.sendStatus(err.status || 500);
 });
 http.listen(port, "127.0.0.1", () =>
